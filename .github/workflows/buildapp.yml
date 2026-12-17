@@ -246,7 +246,11 @@ jobs:
       - name: Prepare YouTube iPA
         id: prepare_youtube
         run: |
-          wget "$YOUTUBE_URL" --quiet -O main/YouTube.ipa
+          if [[ "$YOUTUBE_URL" =~ ^gh-asset:([0-9]+)$ ]]; then
+            gh api -H "Accept: application/octet-stream" "repos/${{ github.repository }}/releases/assets/${BASH_REMATCH[1]}" > main/YouTube.ipa
+          else
+            wget "$YOUTUBE_URL" --quiet -O main/YouTube.ipa
+          fi
           cd main
           mv YouTube.ipa YouTube.zip
           unzip -q YouTube.zip
@@ -256,6 +260,7 @@ jobs:
 
         env:
           YOUTUBE_URL: ${{ env.URL_YT }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Restore FFmpegKit cache
         id: ffmpeg_cache
